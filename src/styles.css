@@ -1,0 +1,35 @@
+:root { --brand:#0C2340; --accent:#2E86AB; --bg:#F8FAFC; --card:#FFFFFF; --muted:#6B7280; --ok:#16A34A; --warn:#DC2626; }
+*{box-sizing:border-box}
+html,body,#root{height:100%}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Helvetica,Arial,'Apple Color Emoji','Segoe UI Emoji';background:var(--bg);color:#0f172a}
+header{position:sticky;top:0;background:var(--card);border-bottom:1px solid #e5e7eb;padding:10px 16px;display:flex;align-items:center;gap:12px;z-index:10}
+header .brand{font-weight:800;color:var(--brand);display:flex;align-items:center;gap:10px}
+header .brand img{height:28px}
+.container{max-width:1000px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid #e5e7eb;border-radius:16px;padding:16px;box-shadow:0 1px 2px rgba(15,23,42,0.05)}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+label{font-weight:600;display:block;margin-bottom:6px}
+input,select,textarea{width:100%;padding:10px 12px;border-radius:10px;border:1px solid #d1d5db;font:inherit;background:#fff}
+textarea{resize:vertical}
+button{padding:10px 14px;border-radius:12px;border:1px solid transparent;font-weight:700;cursor:pointer}
+.btn{background:var(--brand);color:#fff}
+.btn.secondary{background:#fff;border-color:#d1d5db;color:#0f172a}
+.btn.success{background:var(--ok);color:#fff}
+.btn.warn{background:var(--warn);color:#fff}
+.grid{display:grid;gap:12px}
+.grid.two{grid-template-columns:repeat(2,minmax(0,1fr))}
+.grid.three{grid-template-columns:repeat(3,minmax(0,1fr))}
+@media(max-width:760px){.grid.two,.grid.three{grid-template-columns:1fr}}
+.badge{display:inline-block;font-size:12px;padding:2px 8px;border-radius:999px;background:#eef2ff;border:1px solid #c7d2fe;color:#4338ca;font-weight:700}
+.toast{position:fixed;bottom:16px;right:16px;background:#111827;color:#fff;padding:10px 12px;border-radius:10px;opacity:.95}
+hr.sep{border:0;border-top:1px solid #e5e7eb;margin:6px 0 12px}
+small.help{color:var(--muted)}
+.menu{margin-left:auto;display:flex;gap:8px;align-items:center}
+.menu .icon{font-size:20px;line-height:1}
+.menu select{padding:8px;border-radius:8px}
+.sticky-bottom{position:sticky;bottom:8px;background:transparent}
+.top-total{position:sticky;top:64px;text-align:right;font-weight:800}
+.hide{display:none}
+.rubric{background:#f9fafb;border:1px dashed #e5e7eb;border-radius:12px;padding:12px}
+.rubric h4{margin:0 0 6px 0}
+.rubric ul{margin:6px 0 0 1.25rem}

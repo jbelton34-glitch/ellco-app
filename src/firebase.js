@@ -1,0 +1,1 @@
+export function firebaseReady(){ return false }
