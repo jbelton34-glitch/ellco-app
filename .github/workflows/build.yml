@@ -1,1 +1,62 @@
+name: Build VPK App
 
+# ✅ Event triggers — required
+on:
+  push:
+    branches: [ main ]     # <-- change 'main' if your default branch has a different name
+  pull_request:
+    branches: [ main ]
+  workflow_dispatch:       # allows you to click "Run workflow" manually
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Use Node.js 20.x
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      # Prefer npm ci when package-lock.json exists; fall back to npm install
+      - name: Install dependencies (prefer ci)
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Show package scripts (debug)
+        run: npm run
+
+      - name: Build for production
+        run: npm run build
+
+      - name: Package ready-to-deploy ZIP
+        run: |
+          if [ ! -d dist ]; then
+            echo "dist folder not found; did the build step fail or output elsewhere?"
+            exit 1
+          fi
+          cd dist
+          zip -r ../microstudy-vpk-ready.zip .
+          cd ..
+
+      - name: Upload build artifact (dist)
+        uses: actions/upload-artifact@v4
+        with:
+          name: vpk-dist
+          path: dist/**
+          retention-days: 30
+
+      - name: Upload ZIP artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: microstudy-vpk-ready
+          path: microstudy-vpk-ready.zip
+          retention-days: 30
