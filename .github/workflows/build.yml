@@ -1,12 +1,15 @@
-name: Build VPK App
+name: Build VPK App (diagnostic)
 
-# ✅ Event triggers — required
 on:
   push:
-    branches: [ main ]     # <-- change 'main' if your default branch has a different name
+    branches: [ main ]
   pull_request:
     branches: [ main ]
-  workflow_dispatch:       # allows you to click "Run workflow" manually
+  workflow_dispatch:
+
+# 👉 If your app lives in a subfolder, set PROJECT_DIR to that folder (e.g., "Micro App")
+env:
+  PROJECT_DIR: "."
 
 jobs:
   build:
@@ -16,33 +19,70 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
+      - name: Show repo tree (top level)
+        run: |
+          pwd
+          ls -la
+
       - name: Use Node.js 20.x
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
 
-      # Prefer npm ci when package-lock.json exists; fall back to npm install
-      - name: Install dependencies (prefer ci)
+      - name: Verify project directory exists
         run: |
-          if [ -f package-lock.json ]; then
-            npm ci
-          else
-            npm install
-          fi
-
-      - name: Show package scripts (debug)
-        run: npm run
-
-      - name: Build for production
-        run: npm run build
-
-      - name: Package ready-to-deploy ZIP
-        run: |
-          if [ ! -d dist ]; then
-            echo "dist folder not found; did the build step fail or output elsewhere?"
+          echo "PROJECT_DIR=${{ env.PROJECT_DIR }}"
+          if [ ! -d "${{ env.PROJECT_DIR }}" ]; then
+            echo "::error::PROJECT_DIR does not exist. Set env.PROJECT_DIR to the right folder."
             exit 1
           fi
+
+      - name: Show project tree
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          pwd
+          ls -la
+
+      - name: Check for package.json
+        id: check_pkg
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          if [ ! -f package.json ]; then
+            echo "::error::No package.json found in PROJECT_DIR (${PWD})."
+            exit 1
+          fi
+          echo "Found package.json:"
+          cat package.json
+
+      - name: Install dependencies (prefer ci)
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          if [ -f package-lock.json ]; then npm ci; else npm install; fi
+
+      - name: Show available npm scripts
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: npm run
+
+      - name: Build for production (expects 'build' script)
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          npm run build || (echo "::error::npm run build failed. Ensure package.json has \"build\": \"vite build\" and Vite is installed." && exit 1)
+
+      - name: Check build output folder
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
+          if [ -d dist ]; then
+            echo "dist/ exists:"
+            ls -la dist
+          else
+            echo "::error::dist folder not found. If your build outputs elsewhere, update this workflow."
+            exit 1
+          fi
+
+      - name: Package ready-to-deploy ZIP
+        working-directory: ${{ env.PROJECT_DIR }}
+        run: |
           cd dist
           zip -r ../microstudy-vpk-ready.zip .
           cd ..
@@ -51,12 +91,12 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: vpk-dist
-          path: dist/**
+          path: ${{ env.PROJECT_DIR }}/dist/**
           retention-days: 30
 
       - name: Upload ZIP artifact
         uses: actions/upload-artifact@v4
         with:
           name: microstudy-vpk-ready
-          path: microstudy-vpk-ready.zip
+          path: ${{ env.PROJECT_DIR }}/microstudy-vpk-ready.zip
           retention-days: 30
