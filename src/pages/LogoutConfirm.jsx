@@ -1,9 +1,10 @@
 import React from 'react'
+
 export default function LogoutConfirm(){
   return (
     <div className="card grid">
-      <h2>Logout</h2>
-      <p>You have been logged out of the app. You will receive a confirmation email shortly.</p>
+      <h2>Thank you for submitting your scores</h2>
+      <p>You have successfully logged out and should receive a confirmation email shortly.</p>
     </div>
   )
 }
